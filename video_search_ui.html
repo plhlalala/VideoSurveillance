@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Online Video Surveillance Search</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-elevated: #0f172a;
+      --bg-elevated-soft: #111827;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --accent-strong: #0ea5e9;
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border-subtle: #1f2937;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.85);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #020617 0, #020617 35%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1320px;
+      background: linear-gradient(145deg, #020617, #020617ee);
+      border-radius: 30px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: var(--shadow-soft);
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.15), transparent 55%),
+        radial-gradient(circle at 85% 0%, rgba(129, 140, 248, 0.12), transparent 60%);
+      opacity: 0.8;
+      z-index: 0;
+    }
+
+    .app-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      height: 100%;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 0%, #38bdf8, #0f172a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+      font-size: 18px;
+      font-weight: 700;
+      color: #e0f2fe;
+    }
+
+    .title-text h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-text span.badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #bbf7d0;
+      border: 1px solid rgba(22, 163, 74, 0.5);
+    }
+
+    .title-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.3);
+    }
+
+    .header-status span {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .header-status small {
+      font-size: 11px;
+    }
+
+    /* Layout: video + right column */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.9fr) minmax(0, 1.1fr);
+      gap: 16px;
+      min-height: 360px;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #020617, #020617f0);
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(15, 23, 42, 0.95);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.85);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: #64748b;
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: #cbd5f5;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    /* Big video */
+    .video-wrapper {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(30, 64, 175, 0.8);
+      background: radial-gradient(circle at top, #020617, #020617);
+      min-height: 260px;
+    }
+
+    .video-overlay-gradient {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.2), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(94, 234, 212, 0.18), transparent 60%);
+      mix-blend-mode: screen;
+      opacity: 0.7;
+    }
+
+    .video-main {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, #020617, #020617);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .video-main video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .video-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .video-meta {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 11px;
+    }
+
+    .meta-pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: #e5e7eb;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .meta-pill span.label {
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 10px;
+      color: #9ca3af;
+    }
+
+    .meta-pill span.value {
+      font-weight: 500;
+    }
+
+    .controls-floating {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-ghost {
+      padding: 6px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      font-size: 11px;
+      background: rgba(15, 23, 42, 0.94);
+      color: #e5e7eb;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .btn-ghost span.dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15, 23, 42, 1);
+    }
+
+    /* Right column */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mini-stats {
+      display: flex;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .mini-stat-item {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .mini-stat-item strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    /* Notification list */
+    .notification-list {
+      margin-top: 8px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.96);
+      padding: 8px 10px;
+      max-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .notif-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(30, 64, 175, 0.6);
+    }
+
+    .notif-row.info {
+      border-style: dashed;
+      border-color: rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .notif-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .notif-title {
+      font-size: 12px;
+      color: #e5e7eb;
+    }
+
+    .notif-meta {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .notif-link {
+      font-size: 11px;
+      color: var(--accent-strong);
+      text-decoration: underline;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .level-pill {
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      border: 1px solid rgba(248, 250, 252, 0.35);
+    }
+
+    .level-high {
+      background: rgba(248, 113, 113, 0.22);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.9);
+    }
+
+    .level-med {
+      background: rgba(251, 191, 36, 0.16);
+      color: #facc15;
+      border-color: rgba(250, 204, 21, 0.8);
+    }
+
+    .level-low {
+      background: rgba(52, 211, 153, 0.16);
+      color: #a7f3d0;
+      border-color: rgba(16, 185, 129, 0.9);
+    }
+
+    /* Clip preview */
+    .clip-preview {
+      border-radius: 14px;
+      border: 1px solid rgba(30, 64, 175, 0.85);
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.1), #020617);
+      padding: 8px 9px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      min-height: 80px;
+    }
+
+    .clip-thumb {
+      width: 70px;
+      height: 48px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #1e293b, #020617);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .clip-thumb::after {
+      content: "▶";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #e5e7eb;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .clip-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .clip-title {
+      font-size: 12px;
+      color: #e5e7eb;
+    }
+
+    .clip-meta {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    /* Q&A section */
+    .qa-section {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.5fr);
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .qa-card {
+      background: radial-gradient(circle at top, #020617, #020617f2);
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(15, 23, 42, 0.9);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.9);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .qa-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .qa-input-wrapper {
+      position: relative;
+      flex: 1;
+    }
+
+    .qa-input-wrapper input {
+      width: 100%;
+      padding: 9px 11px 9px 28px;
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .qa-input-wrapper input::placeholder {
+      color: #6b7280;
+    }
+
+    .qa-input-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .btn-primary {
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(to right, #0ea5e9, #22c55e);
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #0b1120;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.4);
+      white-space: nowrap;
+    }
+
+    .btn-primary span.icon {
+      font-size: 15px;
+    }
+
+    .qa-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .qa-tag {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.95);
+      color: #cbd5f5;
+      cursor: pointer;
+    }
+
+    .qa-tag.secondary {
+      border-style: dashed;
+      color: #9ca3af;
+    }
+
+    .qa-answer-header {
+      font-size: 12px;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .qa-answer-body {
+      margin-top: 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      background: rgba(15, 23, 42, 0.96);
+      padding: 10px;
+      font-size: 12px;
+      color: #e5e7eb;
+      min-height: 78px;
+    }
+
+    /* Loading state */
+    .loading-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--accent-strong);
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      border: 2px solid rgba(56, 189, 248, 0.25);
+      border-top-color: var(--accent-strong);
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .qa-answer-body.loading-text {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9ca3af;
+      font-style: italic;
+    }
+
+    .qa-answer-body ul {
+      padding-left: 18px;
+    }
+
+    .qa-answer-body li {
+      margin: 3px 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.2fr);
+      }
+    }
+
+    @media (max-width: 840px) {
+      body {
+        padding: 12px;
+      }
+
+      .app-shell {
+        padding: 14px;
+      }
+
+      .main-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .qa-section {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .header-status {
+        align-self: stretch;
+        justify-content: space-between;
+      }
+
+      .qa-input-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn-primary {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="app-content">
+      <!-- HEADER -->
+      <header>
+        <div class="title-block">
+          <div class="title-logo">VS</div>
+          <div class="title-text">
+            <h1>
+              Vision Sentinel
+              <span class="badge">AI Video Surveillance Search</span>
+            </h1>
+            <p>Ask questions about the live feed and jump directly to detected incidents.</p>
+          </div>
+        </div>
+        <div class="header-status">
+          <span class="dot-live"></span>
+          <span>Monitoring</span>
+          <small>Cam #12 · Parking Lot · 1080p/30fps</small>
+        </div>
+      </header>
+
+      <!-- MAIN: VIDEO + RIGHT COLUMN -->
+      <section class="main-grid">
+        <!-- LEFT: MAIN VIDEO -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Input Video</div>
+              <div class="card-subtitle">Live or uploaded surveillance footage</div>
+            </div>
+            <span class="chip">Analyzing in real time</span>
+          </div>
+
+          <div class="video-wrapper">
+            <div class="video-main">
+              <!-- Replace with actual video element or stream -->
+              <video src="" controls muted poster="" id="mainVideo"></video>
+              <div class="video-placeholder">
+                Drop a surveillance video here or connect to a live camera feed.
+              </div>
+            </div>
+
+            <div class="video-overlay-gradient"></div>
+
+            <div class="video-meta">
+              <div class="meta-pill">
+                <span class="label">Frames analyzed</span>
+                <span class="value" id="framesCount">12,480</span>
+              </div>
+              <div class="meta-pill">
+                <span class="label">Duration</span>
+                <span class="value" id="secondsCount">416s</span>
+              </div>
+            </div>
+
+            <div class="controls-floating">
+              <button class="btn-ghost" type="button">
+                <span class="dot"></span>
+                Auto detect
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: NOTIFICATIONS + CLIP PREVIEW -->
+        <div class="right-column">
+          <!-- Notifications -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Detections</div>
+                <div class="card-subtitle">Inappropriate or anomalous actions</div>
+              </div>
+            </div>
+
+            <div class="mini-stats">
+              <div class="mini-stat-item">
+                Total alerts: <strong>7</strong>
+              </div>
+              <div class="mini-stat-item">
+                Last 60s: <strong>2</strong>
+              </div>
+              <div class="mini-stat-item">
+                Camera: <strong>#12 · N</strong>
+              </div>
+            </div>
+
+            <div class="notification-list" id="notificationList">
+              <!-- Info row -->
+              <div class="notif-row info">
+                <div class="notif-main">
+                  <div class="notif-title">Analyzing stream…</div>
+                  <div class="notif-meta">
+                    New events will appear here as clickable incidents.
+                  </div>
+                </div>
+                <span class="level-pill level-low">Live</span>
+              </div>
+
+              <!-- Example detection rows -->
+              <div class="notif-row" data-clip-id="clip1">
+                <div class="notif-main">
+                  <div class="notif-title">Loitering near vehicle</div>
+                  <div class="notif-meta">
+                    00:03:21 — Parking lane B — Person standing near car for &gt; 90s
+                  </div>
+                </div>
+                <div>
+                  <div class="level-pill level-med">Medium</div>
+                  <div class="notif-link" data-clip="clip1">View 6s clip</div>
+                </div>
+              </div>
+
+              <div class="notif-row" data-clip-id="clip2">
+                <div class="notif-main">
+                  <div class="notif-title">Object removed from trunk</div>
+                  <div class="notif-meta">
+                    00:04:02 — Stall #27 — Suspicious large item pickup
+                  </div>
+                </div>
+                <div>
+                  <div class="level-pill level-high">High</div>
+                  <div class="notif-link" data-clip="clip2">View 10s clip</div>
+                </div>
+              </div>
+
+              <div class="notif-row" data-clip-id="clip3">
+                <div class="notif-main">
+                  <div class="notif-title">Person entering restricted zone</div>
+                  <div class="notif-meta">
+                    00:05:17 — Service gate — Motion detected beyond boundary
+                  </div>
+                </div>
+                <div>
+                  <div class="level-pill level-high">High</div>
+                  <div class="notif-link" data-clip="clip3">View 8s clip</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Clip preview -->
+            <div class="clip-preview" id="clipPreview">
+              <div class="clip-thumb" id="clipThumb"></div>
+              <div class="clip-info">
+                <div class="clip-title" id="clipTitle">No incident selected</div>
+                <div class="clip-meta" id="clipMeta">
+                  Click a detection on the left to view the extracted clip and jump in the main timeline.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Q&A / SEARCH SECTION -->
+      <section class="qa-section">
+        <!-- LEFT: QUESTION INPUT -->
+        <div class="qa-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Ask about this video</div>
+              <div class="card-subtitle">Natural language search over the analyzed footage</div>
+            </div>
+          </div>
+
+          <div class="qa-input-row">
+            <div class="qa-input-wrapper">
+              <span class="qa-input-icon">🔍</span>
+              <input
+                id="qaInput"
+                type="text"
+                placeholder="e.g. “Show me all people who entered the restricted zone in the last 10 minutes.”"
+              />
+            </div>
+            <button class="btn-primary" id="askButton" type="button">
+              <span class="icon">✨</span>
+              Ask
+            </button>
+          </div>
+
+          <div class="qa-suggestions" id="qaSuggestions">
+            <button class="qa-tag" type="button">
+              Who stayed near a car for more than 2 minutes?
+            </button>
+            <button class="qa-tag" type="button">
+              When did someone cross into the service area?
+            </button>
+            <button class="qa-tag secondary" type="button">
+              Show me all detected high-risk events.
+            </button>
+            <button class="qa-tag secondary" type="button">
+              Was there any suspicious handoff between people?
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT: ANSWER PANEL -->
+        <div class="qa-card">
+          <div class="qa-answer-header">
+            <div>AI Answer</div>
+            <div id="qaStatusSmall" class="loading-indicator" style="display: none;">
+              <div class="spinner"></div>
+              <span>Analyzing…</span>
+            </div>
+          </div>
+
+          <!-- Answer content -->
+          <div class="qa-answer-body" id="qaAnswer">
+            <p style="color: #9ca3af;">
+              Ask a question about the video on the left. For example:
+            </p>
+            <ul style="margin-top: 4px;">
+              <li>“Highlight all intervals where someone is loitering near vehicles.”</li>
+              <li>“Find the moment when an object was removed from a trunk.”</li>
+              <li>“Summarize all high-risk events in the last 5 minutes.”</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // Simple mock data for clips
+    const CLIPS = {
+      clip1: {
+        title: "Clip · Loitering near vehicle",
+        meta: "00:03:21 → 00:03:27 · Duration: 6s · Person near sedan in lane B."
+      },
+      clip2: {
+        title: "Clip · Object removed from trunk",
+        meta: "00:04:02 → 00:04:12 · Duration: 10s · Large item removed and carried away."
+      },
+      clip3: {
+        title: "Clip · Restricted zone breach",
+        meta: "00:05:17 → 00:05:25 · Duration: 8s · Entry through service gate without badge."
+      }
+    };
+
+    // Handle clicking on detection links
+    document.querySelectorAll(".notif-link").forEach(link => {
+      link.addEventListener("click", () => {
+        const clipId = link.getAttribute("data-clip");
+        const data = CLIPS[clipId];
+        if (!data) return;
+
+        const clipTitle = document.getElementById("clipTitle");
+        const clipMeta = document.getElementById("clipMeta");
+
+        clipTitle.textContent = data.title;
+        clipMeta.textContent = data.meta;
+
+        // In a real app, also:
+        // - update a small <video> element
+        // - seek main player to the incident timestamp
+      });
+    });
+
+    // Suggested question chips fill the input
+    document.querySelectorAll(".qa-tag").forEach(tag => {
+      tag.addEventListener("click", () => {
+        const input = document.getElementById("qaInput");
+        input.value = tag.textContent.trim();
+        input.focus();
+      });
+    });
+
+    // Ask button: show loading then mock answer
+    const askButton = document.getElementById("askButton");
+    const qaInput = document.getElementById("qaInput");
+    const qaStatusSmall = document.getElementById("qaStatusSmall");
+    const qaAnswer = document.getElementById("qaAnswer");
+
+    askButton.addEventListener("click", () => {
+      const question = qaInput.value.trim();
+      if (!question) {
+        qaInput.focus();
+        return;
+      }
+
+      // Show loading state
+      qaStatusSmall.style.display = "flex";
+      qaAnswer.classList.add("loading-text");
+      qaAnswer.innerHTML = `
+        <div class="loading-indicator">
+          <div class="spinner"></div>
+          <span>Analyzing video and detections for: “${question.replace(/"/g, "&quot;")}”…</span>
+        </div>
+      `;
+
+      // Fake response delay
+      setTimeout(() => {
+        qaStatusSmall.style.display = "none";
+        qaAnswer.classList.remove("loading-text");
+
+        qaAnswer.innerHTML = `
+          <p><strong>Answer:</strong></p>
+          <p style="margin-top: 4px;">
+            Based on the frames analyzed so far, the system found
+            <strong>3 relevant incidents</strong> that match your query:
+          </p>
+          <ul style="margin-top: 4px;">
+            <li>
+              00:03:21 — Loitering near vehicle in lane B (incident already listed in the detections panel).
+            </li>
+            <li>
+              00:04:02 — Object removed from the trunk of a parked car (flagged as high risk).
+            </li>
+            <li>
+              00:05:17 — Person entering the restricted service area through the gate.
+            </li>
+          </ul>
+          <p style="margin-top: 6px; color: #9ca3af;">
+            Click any detection on the right to jump to the corresponding clip and refine your search if needed.
+          </p>
+        `;
+      }, 1400);
+    });
+  </script>
+</body>
+</html>

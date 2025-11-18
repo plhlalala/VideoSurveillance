@@ -1,0 +1,3 @@
+s = """["WARNING: A man in a blue shirt demands money from a cashier at a convenience store, pointing a gun at the cashier.", 'The cashier, a woman with long hair, appears scared and tries to comply with the man's demands.', "Another man in a black hoodie enters the scene, also pointing a gun at the cashier.", 'The cashier quickly hands over money from a bag to the man in the blue shirt.', 'The man in the black hoodie then forces the cashier to open a cash register.', 'The man in the blue shirt takes the money from the cashier and leaves the store.', 'The cashier remains in the store, looking shaken.', 'The man in the black hoodie also leaves the store.']"""
+import ast
+print(ast.literal_eval(s))
