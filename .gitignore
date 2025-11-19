@@ -4,6 +4,9 @@ models/
 # Data folder
 data/
 
+# Tests
+tests/
+
 # Python cache
 __pycache__/
 *.py[cod]
@@ -48,5 +51,5 @@ htmlcov/
 *.log
 
 # Exclude specific utility files with API keys
-utils/chat_gpt.py
-utils/chat_gemini.py
+# utils/chat_gpt.py
+# utils/chat_gemini.py
