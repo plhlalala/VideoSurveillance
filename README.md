@@ -125,10 +125,34 @@ client = OpenAI(
 python -m surveillance
 ```
 
-Modify the `__main__` block in `surveillance.py` to specify:
-- `clip_path`: Directory containing video clips
-- `output_path`: Output JSONL file path
-- Detection prompt (violence or falling)
+By default the script reads `configs/falling_default.json`, which specifies:
+- `paths.clip_path`: Directory containing video clips
+- `paths.output_path`: Output JSONL file path
+- `prompt` and `model`: Detection prompt (violence/falling/custom) and model backend
+
+### Configuration-Driven Experiments
+
+You can now run experiments by pointing `surveillance.py` to a JSON config file:
+
+```bash
+python -m surveillance --config configs/falling_default.json
+```
+
+Each config controls the model (`gemini`, `gpt4o`, `qwen_omni`, `qwen_sft`), prompt text (inline or references to the preset prompts), output format (`python_list`, `json`, `warning_only`, `text`), frame sampling interval / resize, clip/output paths, and optional limits such as `run.max_clips`. Create multiple files under `configs/` to sweep different parameter combinations and record the JSONL results for later comparison.
+
+Sample configs:
+- `configs/falling_default.json`: Baseline Gemini setup with falling-detection prompt and Python-list output.
+- `configs/gemini_realtime_warning.json`: Downsampled (interval 90, 256px) warning-only JSON for near real-time runs.
+- `configs/gemini_balanced_descriptive.json`: Balanced Gemini JSON output with WARNING/SUSPECT/NORMAL tagging.
+- `configs/gemini_dense_accuracy.json`: Higher-FPS Gemini violence detection (interval 20, 448px) with Python list output.
+- `configs/gemini_sparse_warning_only.json`: Ultra-light Gemini sampling (interval 120, 224px) returning plain-text warnings.
+- `configs/gpt_high_accuracy.json`: Accuracy-focused GPT-4o-mini run (interval 30, 448px) for violence detection.
+- `configs/gpt_balanced_cost.json`: Cost-balanced GPT-4o-mini JSON output (interval 60, 320px, <=4 entries).
+- `configs/gpt_warning_lite.json`: GPT warning-only mode with aggressive downsampling (interval 90, 256px).
+- `configs/qwen_fast_filter.json`: Local Qwen SFT text summary suited for inexpensive filtering.
+- `configs/falling_json_experiment.json`, `configs/violence_qwen_omni.json`: Additional variants covering JSON outputs and local Qwen Omni processing.
+
+Use `--config` to switch between them as you collect latency/cost/quality metrics.
 
 ## Output Format
 
@@ -162,5 +186,3 @@ VideoSurv/
 └── models/
     └── Qwen2.5-Omni-7B/   # AI model files
 ```
-
-
